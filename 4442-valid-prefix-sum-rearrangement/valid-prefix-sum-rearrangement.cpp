@@ -27,7 +27,7 @@ public:
 
         for(int i = 0 ; i < n ; i++){
             if(temp==nums[i]){
-                if(nums[i]==maxi){
+                if(temp==maxi){
 
                     if(nums[0]==nums[n-1]){
                         return {};
