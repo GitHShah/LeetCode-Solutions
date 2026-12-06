@@ -11,8 +11,8 @@ public:
             prime[i]=i;
         }
 
-        for(int i = 2 ; i < 1001 ; i++){
-            for(int j = i ; j < 1001 ; j+=i){
+        for(int i = 2 ; i*i < 1001 ; i++){
+            for(int j = i*i ; j < 1001 ; j+=i){
                 if(prime[j]==j){
                     prime[j]=i;
                 }
