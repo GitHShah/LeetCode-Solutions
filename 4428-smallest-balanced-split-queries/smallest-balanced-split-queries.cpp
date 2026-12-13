@@ -1,57 +1,86 @@
-#include <bits/stdc++.h>
-using namespace std;
-
 class Solution {
 public:
     vector<int> balancedSplits(string s, vector<string>& queries) {
-        int n = static_cast<int>(s.size());
-        int m = static_cast<int>(queries.size());
-        vector<int> ans(m, -1);
+        int n = s.length();
+        int m = queries.size();
 
-        if (n < 2) {
-            return ans;
+        int dp[27][27];
+        memset(dp, -1, sizeof(dp));
+        vector<int>prefix(n,0);
+        vector<int>suffix(n,0);
+        vector<bool>vis(26,false);
+        vector<bool>vis2(26,false);
+
+        unordered_set<int>chk;
+
+        for(int i = 0 ; i < m ; i++){
+            int start = (queries[i][0]-'a')*100;
+            int end = (queries[i][1]-'a')*1000;
+            chk.insert(start+end);
         }
 
-        // Build prefix and suffix bitmasks of distinct characters in O(n)
-        vector<int> prefMask(n, 0);
-        int mask = 0;
-        for (int t = 0; t < n; ++t) {
-            mask |= (1 << (s[t] - 'a'));
-            prefMask[t] = mask;
-        }
+        for(int i = 0 ; i < 26 ; i++){
+            for(int j = 0 ; j < 26 ; j++){
+                char start = 'a'+i;
+                char end = 'a'+j;
 
-        vector<int> suffMask(n, 0);
-        mask = 0;
-        for (int t = n - 1; t >= 0; --t) {
-            mask |= (1 << (s[t] - 'a'));
-            suffMask[t] = mask;
-        }
-
-        vector<vector<int>> dp(26, vector<int>(26, -2)); // -2 means uncomputed
-
-        for (int q = 0; q < m; ++q) {
-            int i = queries[q][0] - 'a';
-            int j = queries[q][1] - 'a';
-
-            if (dp[i][j] == -2) {
-                int rangeMask = 0;
-                for (int c = i; c <= j; ++c) {
-                    rangeMask |= (1 << c);
+                if(chk.find(i*100+j*1000)==chk.end()){
+                    continue;
                 }
 
-                int found = -1;
-                for (int t = 0; t < n - 1; ++t) {
-                    int leftCnt = __builtin_popcount(prefMask[t] & rangeMask);
-                    int rightCnt = __builtin_popcount(suffMask[t + 1] & rangeMask);
-                    if (leftCnt == rightCnt) {
-                        found = t;
+
+
+                std::fill(prefix.begin(), prefix.end(), 0);
+                std::fill(suffix.begin(), suffix.end(), 0);
+                std::fill(vis.begin(), vis.end(), false);
+                std::fill(vis2.begin(), vis2.end(), false);
+
+
+                for(int t = 0 ; t < n ; t++){
+                    char curr = s[t];
+                    if(curr>=start && curr <= end && !vis[curr-'a']){
+                        vis[curr-'a']=true;
+                        if(t-1>=0)
+                            prefix[t]=prefix[t-1]+1;
+                        else
+                            prefix[t]=1;
+                    }else{
+                        if(t-1>=0)
+                            prefix[t]=prefix[t-1];
+                    }
+                }
+
+
+                for(int t = n-1 ; t >= 0  ; t--){
+                    char curr = s[t];
+                    if(curr>=start && curr <= end && !vis2[curr-'a']){
+                        vis2[curr-'a']=true;
+                        if(t+1<n)
+                            suffix[t]=suffix[t+1]+1;
+                        else
+                            suffix[t]=1;
+                    }else{
+                        if(t+1<n)
+                            suffix[t]=suffix[t+1];
+                    }
+                }
+
+                for(int t = 0 ; t < n-1 ; t++){
+                    if(prefix[t]==suffix[t+1]){
+                        dp[i][j]=t;
                         break;
                     }
                 }
-                dp[i][j] = found;
-            }
 
-            ans[q] = dp[i][j];
+            }
+        }
+
+        vector<int>ans;
+        for(int i = 0 ; i < m ; i++){
+            int start = queries[i][0]-'a';
+            int end = queries[i][1]-'a';
+
+            ans.push_back(dp[start][end]);
         }
 
         return ans;
