@@ -30,14 +30,8 @@ public:
                     }
                 }else if(nums[j]+nums[k]<val){
                     j++;
-                    while(j<n && nums[j]==nums[j-1]){
-                        j++;
-                    }
                 }else{
                     k--;
-                    while(k>=j && nums[k]==nums[k+1]){
-                        k--;
-                    }
                 }
             }
         }
